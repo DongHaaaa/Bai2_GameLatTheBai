@@ -1,15 +1,21 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
+using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
+    [SerializeField] private GameObject gameOverMenu;
     public Transform cardContainer;
     public GameObject cardPrefabs;
     public Sprite[] cardIcons;
-    // Start is called before the first frame update
+    public float timelimit;
+    void Awake()
+    {
+        Time.timeScale = 0;
+    }
     void Start()
     {
+        timelimit = 120f;
         for(int i = 0; i < cardIcons.Length; i ++)
         {
             GameObject card1 = Instantiate(cardPrefabs, cardContainer);
@@ -23,7 +29,15 @@ public class GameManager : MonoBehaviour
             int rand = Random.Range(0, cardContainer.childCount);
             cardContainer.GetChild(rand).SetAsFirstSibling();
         }
-
+    }
+    void Update()
+    {
+        timelimit = Mathf.Max(0, timelimit - Time.deltaTime);
+        if(timelimit == 0)
+        {
+            gameOverMenu.SetActive(false);
+            Time.timeScale = 0f;
+        }
     }
     public int count = 0;
     private int id1, id2;
